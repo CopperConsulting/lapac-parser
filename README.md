@@ -1,0 +1,147 @@
+# lapac-parser
+
+A TypeScript CLI by **Copper Consulting Agency** (Baton Rouge, LA) that fetches
+the live Louisiana LaPAC open-solicitations listing and parses it into
+structured JSON bid rows — a real business tool for the day-to-day bidding
+workflow: find live bids, filter by department code or due window, and feed
+the results into bid screening. It never submits a bid anywhere.
+
+**Status: built, tested, and verified against a fabricated sample page
+(Dec 6, 2026 — 140 open solicitations parsed). Not deployed; local use only.**
+Live data is the real mode. The bundled sample fixture is only an offline
+bundled fixtures are sample data only, clearly labeled as sample; no bid,
+deadline, or listing in them is real, and no client, past performance, or
+anywhere in this project.
+
+## What it does
+
+Fetches the LaPAC open-solicitations page (public, no login) and outputs JSON
+rows with:
+
+- `id` — bid number (e.g. `91007-RFP#27-0001`)
+- `title` — bid title, with LaPAC's `Original: <bid id>` trailer stripped
+- `agency` — for live LaPAC rows, the department code from the listing's
+  Help column (e.g. `91007`, `SMP`); the open-solicitations table lists no
+  agency name
+- `dueDate` — bid open date, normalised to ISO `YYYY-MM-DD`
+- `issuedDate` — date issued, normalised to ISO `YYYY-MM-DD` (live rows only)
+- `status` — `Open` for live rows (the page lists open solicitations only)
+
+Optional filters:
+
+- `--agency <name>` — keep only bids whose agency contains this text
+  (case-insensitive substring match; for live rows this matches the
+  department code, e.g. `--agency SMP`)
+- `--due-within <days>` — keep only bids due within this many days from today
+  (inclusive; past-due bids are excluded)
+
+## Requirements
+
+- Node.js 20+ (developed/tested on Node v24.22.1)
+- npm 10+
+
+## Install and build
+
+```bash
+npm install
+npm run build
+```
+
+## Run
+
+Fetch the live LaPAC listing (the default — no flags needed):
+
+```bash
+npm start
+# or: node dist/index.js --pretty
+```
+
+Filter examples against live data:
+
+```bash
+# Only bids due within the next 14 days (10 of 140 on Dec 6, 2026)
+node dist/index.js --due-within 14 --pretty
+
+# Only Jefferson Parish (JPP) bids
+node dist/index.js --agency SMP --pretty
+
+# Combined, and write the result to a file
+node dist/index.js --agency Transportation --due-within 7 --output bids.json --pretty
+```
+
+Fetch a different LaPAC listing URL (same table format):
+
+```bash
+node dist/index.js --url "https://wwwcfprd.doa.louisiana.gov/osp/lapac/srchopen.cfm?..." --pretty
+```
+
+Offline fallback — parse a local HTML file instead (the bundled sample
+fixture, or a previously downloaded LaPAC page, which is auto-detected by
+its table header and parsed with the live LaPAC parser):
+
+```bash
+node dist/index.js --input fixtures/sample-bid-listing.html --pretty
+node dist/index.js --input fixtures/sample-lapac-page.html --pretty
+```
+
+`--url` and `--input` are mutually exclusive. If a live fetch fails (network
+error or non-200 status), the CLI exits non-zero and prints the exact error
+plus a pointer to the `--input` fallback — it never silently falls back to
+sample data.
+
+## Portal scope — what this tool does and does not fetch
+
+- **LaPAC** (Louisiana Procurement and Contract Network,
+  `wwwcfprd.doa.louisiana.gov/osp/lapac/`): **fetched.** The
+  open-solicitations listing is public with no login and no public API, so
+  this tool reads it with one polite HTTP GET using a browser User-Agent —
+  the same pattern the production Go sync tooling uses
+  (`ops-seed/app/cli/sync.go`, not modified by this project).
+- **BidNet Direct, BidExpress, and Source Louisiana / SupplierOne**: **not
+  fetched.** Those portals use different listing formats and are
+  login-gated; this tool has no credentials, no sessions, and no parsers
+  for them. Do not expect their bids in this tool's output — LaPAC is the
+  only source.
+
+## Test
+
+```bash
+npm test
+```
+
+This builds the project and runs the `node:test` suite in `test/` against
+the compiled output in `dist/`: the original fixture tests (parsing, date
+handling, agency filter, due-within filter, combined filters, malformed-row
+handling) plus live-mode tests that parse the fabricated sample LaPAC-format
+page (`fixtures/sample-lapac-page.html`, 140 sample bids), exercise the fetch path
+against a local HTTP server (including a non-200 rejection), and run the
+CLI end to end with `--url` and `--input`. No test depends on network
+access to LaPAC.
+
+## Project layout
+
+```text
+src/
+  index.ts    CLI entry point (argument parsing, live fetch / file I/O, JSON output)
+  lapac.ts    Live LaPAC fetch (URL, User-Agent, timeout, body cap)
+  parser.ts   HTML table parsers (generic + live LaPAC), due-date parsing, bid filtering
+fixtures/
+  sample-bid-listing.html       Hand-written sample fixture (SAMPLE DATA — not real LaPAC data)
+  live-lapac-2026-12-06.html   Real LaPAC open-solicitations page, downloaded Dec 6, 2026 (209,400 bytes)
+test/
+  parser.test.mjs   node:test suite for the generic parser (runs against dist/)
+  lapac.test.mjs    node:test suite for the live LaPAC parser + fetch path (runs against dist/)
+```
+
+## Repository (planned)
+
+This project is not pushed anywhere yet — everything is local only. When it
+is published, it will live in its own repo in the Copper Consulting
+organization at `github.com/CopperConsulting/lapac-parser`
+(its own per-language repo), never on a personal account. The hub repo
+linking all portfolio products is `github.com/CopperConsulting/portfolio`.
+
+## Dependencies
+
+- Build/dev only: `typescript`, `@types/node`
+- Runtime dependencies: none (uses the Node 20+ global `fetch`)
