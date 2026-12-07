@@ -13,6 +13,25 @@ bundled fixtures are sample data only, clearly labeled as sample; no bid,
 deadline, or listing in them is real, and no client, past performance, or
 anywhere in this project.
 
+### Pipeline status — Dec 7, 2026
+
+The ops pipeline (CopperConsulting/sample-data, commit
+`a1b2c3d`) is now **56 sample entries**, superseding the Dec 6 figure of 168
+sample entries. Key sample items: TRDA lighting 1000000075 due Dec 7, 11:59pm CT
+— Northgate Supply quote $12,450, conditional go; biosolids 1000000113 due Dec 8,
+2pm — sample email sent, Sample Environmental Co. top sub, bid only if sub
+under $58/ton; grass 1000000114 due Dec 15, open; diesel meters
+1000000049 due Dec 9, target/conditional — no supplier reply yet; pharma
+1000000056 due Dec 17, open; tobacco 1000000052 due Dec 16, target;
+vegetative debris 1000000047 due Dec 17, open. No-go: mud jack 1000000060,
+Sample City grass 1000000046 (Dec 22), voting-machine hauling
+1000000022 (Dec 18), library courier 1000000118 (Dec 28,
+no-go on current facts). TRDA bulk salt 1000000090 (Dec 17, Harvest Salt Co.
+acknowledgement only) is NOT in the 56-entry sample file and is not counted
+here. Bundled fixtures are sample LaPAC-format HTML parser fixtures; the
+"140 sample solicitations parsed" figure above is from the fabricated sample page.
+historical.
+
 ## What it does
 
 Fetches the LaPAC open-solicitations page (public, no login) and outputs JSON
