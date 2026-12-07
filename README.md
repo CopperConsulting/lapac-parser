@@ -35,19 +35,49 @@ Optional filters:
 - `--due-within <days>` — keep only bids due within this many days from today
   (inclusive; past-due bids are excluded)
 
+## Run with Docker or Podman (recommended)
+
+The default way to run this tool is in a container. The same `Dockerfile`
+serves both engines — no `compose.yaml` (single service). No secrets, keys,
+or credentials are used or baked into the image.
+
+```bash
+# Build the image
+docker build -t lapac-parser .
+# or: podman build -t lapac-parser .
+
+# Run it — fetches the live LaPAC listing and prints JSON bid rows
+docker run --rm lapac-parser
+# or: podman run --rm lapac-parser
+```
+
+Basic live-fetch commands inside the container (override the default
+`npm start` command):
+
+```bash
+# Pretty-printed live listing
+docker run --rm lapac-parser node dist/index.js --pretty
+# Only bids due within the next 14 days
+docker run --rm lapac-parser node dist/index.js --due-within 14 --pretty
+# Only Jefferson Parish (JPP) bids
+docker run --rm lapac-parser node dist/index.js --agency SMP --pretty
+# Same commands work with `podman run` in place of `docker run`.
+```
+
 ## Requirements
 
-- Node.js 20+ (developed/tested on Node v24.22.1)
-- npm 10+
+- A container engine (Docker or Podman) for the recommended path above, or
+- Node.js 20+ and npm 10+ for the native alternative below
+  (developed/tested on Node v24.22.1)
 
-## Install and build
+## Install and build (native alternative)
 
 ```bash
 npm install
 npm run build
 ```
 
-## Run
+## Run (native)
 
 Fetch the live LaPAC listing (the default — no flags needed):
 
@@ -121,6 +151,9 @@ access to LaPAC.
 ## Project layout
 
 ```text
+Dockerfile    Multi-stage Node 20 image (build, then minimal runtime running `npm start`);
+              serves Docker and Podman alike
+.dockerignore Build-context exclusions (node_modules, dist, .git, bids.json)
 src/
   index.ts    CLI entry point (argument parsing, live fetch / file I/O, JSON output)
   lapac.ts    Live LaPAC fetch (URL, User-Agent, timeout, body cap)
@@ -133,13 +166,12 @@ test/
   lapac.test.mjs    node:test suite for the live LaPAC parser + fetch path (runs against dist/)
 ```
 
-## Repository (planned)
+## Repository
 
-This project is not pushed anywhere yet — everything is local only. When it
-is published, it will live in its own repo in the Copper Consulting
-organization at `github.com/CopperConsulting/lapac-parser`
-(its own per-language repo), never on a personal account. The hub repo
-linking all portfolio products is `github.com/CopperConsulting/portfolio`.
+This project lives in its own repo in the Copper Consulting organization at
+`github.com/CopperConsulting/lapac-parser` (its own per-language repo),
+never on a personal account. The hub repo linking all portfolio products
+is `github.com/CopperConsulting/portfolio`.
 
 ## Dependencies
 

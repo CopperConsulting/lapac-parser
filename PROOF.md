@@ -188,3 +188,66 @@ section 4.
 ]
 DEMO_EXIT:0
 ```
+
+## 8. Container sweep — Dec 6, 2026 (evening): Ollama audit, Dockerfile, re-verification
+
+Standing owner rules applied: (1) no Ollama default, (2) Docker or Podman
+by default.
+
+### 8a. Ollama / AI audit — result: none
+
+Grepped the whole tree (excluding `node_modules` and `dist`) for
+`ollama`, `11434`, `localhost`, `127.0.0.1`, `openai`, `anthropic`,
+`chatgpt`, `llm`, `inference`, `huggingface`. Zero AI references. The only
+`127.0.0.1` hits are the `node:test` suite's own local HTTP server
+(`test/lapac.test.mjs`, used to exercise the fetch path without network
+access) — not an AI backend, not a service. This repo has no AI at all, so
+Rule 1 required no change.
+
+### 8b. Dockerfile added (serves Docker and Podman)
+
+New files: `Dockerfile` (multi-stage Node 20: build stage runs
+`npm ci` + `npm run build`; minimal `node:20-slim` final image with
+production dependencies only, running `npm start`) and `.dockerignore`
+(`node_modules`, `dist`, `.git`, `bids.json`). No secrets, keys, or
+credentials in any file or in the image. No `compose.yaml` (single
+service). README updated: container build/run commands first
+(`docker build -t lapac-parser .` / `podman build -t lapac-parser .`,
+`docker run --rm lapac-parser` / `podman run --rm lapac-parser`, plus the
+basic in-container live-fetch commands), native `npm install && npm run
+build` second as the alternative. All previously verified facts kept;
+only the container sections and the repository status (now pushed, see
+section 8d) changed.
+
+### 8c. Native re-verification — `npm install && npm run build`, `npm test`
+
+Same machine, Node v24.22.1, npm 10.9.4:
+
+```text
+up to date in 3s
+INSTALL_EXIT:0
+
+> lapac-parser@1.1.0 build
+> tsc
+
+BUILD_EXIT:0
+
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+TEST_EXIT:0
+```
+
+### 8d. Container image build — NOT verified (no engine on this machine)
+
+`which docker podman` returns nothing: neither Docker nor Podman is
+installed on this machine, and no engine was installed. The image was
+therefore NOT built or run here — the Dockerfile is untested until it is
+built on a machine with a container engine. Do not claim the image works
+until that build succeeds.
+
+### 8e. Push
+
+Push to `github.com/CopperConsulting/lapac-parser` (branch `main`) via the
+GitHub connector snapshot push — head SHA to be filled in after the push
+is verified by read-back (see the sweep report).
