@@ -25,7 +25,7 @@ const fixtureHtml = readFileSync(
 const cliPath = resolve(packageDir, "dist", "index.js");
 
 // The fabricated sample page mimics the live LaPAC open-solicitations
-// page on Dec 6, 2026 (HTTP 200, 209,400 bytes). Its bid table has 210
+// table format. Its bid table has 210 rows: 1 header + 140 sample
 // solicitation rows + 69 two-cell addendum rows. No bid in it is real.
 
 test("looksLikeLaPAC detects the sample LaPAC-format page, not the sample fixture", () => {

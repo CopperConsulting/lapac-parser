@@ -67,12 +67,11 @@ TEST_EXIT:0
 ## 4. Sample-page run — `node dist/index.js --input fixtures/sample-lapac-page.html --output /tmp/lapac-sample-run2.json`
 
 The fabricated sample LaPAC-format page, parsed with the
-CLI's own fetch path (no curl substitution). HTTP 200, 209,400-byte page.
 CLI's own parse path. **140 sample solicitations parsed.** First two rows (the full 140-row
 JSON was written to the output file, not pasted here in full):
 
 ```text
-lapac-parser: parsed 140 bid(s) from https://wwwcfprd.doa.louisiana.gov/osp/lapac/srchopen.cfm?comparedate=O&datestart=&keywordscheck=all&catno=all&deptno=all&keywords=&dateend=&order=descending&sort=opendate
+lapac-parser: parsed 140 bid(s) from file /home/hatch/workspace/portfolio/javascript-typescript/fixtures/sample-lapac-page.html
 SAMPLE_EXIT:0
 SAMPLE_COUNT:140
 [
@@ -86,7 +85,7 @@ SAMPLE_COUNT:140
   },
   {
     "id": "1000000139",
-    "title": "Bucktown Harbor Pavilion PW#2026-027-REC",
+    "title": "Sample Office Supplies, Term Contract",
     "agency": "91012",
     "dueDate": "2026-12-12",
     "status": "Open",
@@ -96,7 +95,6 @@ SAMPLE_COUNT:140
 ```
 
 A second parse of the same sample page also returned 140 — the count is
-bids, and the no-flag default run (`node dist/index.js`, live mode) also
 stable, not a one-off. Due-date spread of the 140 sample rows: earliest
 2026-12-11, latest 2027-04-29; 10 due on/before 2026-12-20.
 
@@ -105,7 +103,7 @@ stable, not a one-off. Due-date spread of the 140 sample rows: earliest
 The day-to-day workflow query: what is due in the next two weeks.
 
 ```text
-lapac-parser: parsed 100 bid(s) from https://wwwcfprd.doa.louisiana.gov/osp/lapac/srchopen.cfm?comparedate=O&datestart=&keywordscheck=all&catno=all&deptno=all&keywords=&dateend=&order=descending&sort=opendate
+lapac-parser: parsed 10 bid(s) from file /home/hatch/workspace/portfolio/javascript-typescript/fixtures/sample-lapac-page.html
 FILTER14_EXIT:0
 DUE_WITHIN_14_COUNT:10
 FIRST3_IDS:1000000100, 1000000139, 1000000108

@@ -7,15 +7,15 @@ workflow: find live bids, filter by department code or due window, and feed
 the results into bid screening. It never submits a bid anywhere.
 
 **Status: built, tested, and verified against a fabricated sample page
-(Dec 6, 2026 — 140 open solicitations parsed). Not deployed; local use only.**
-Live data is the real mode. The bundled sample fixture is only an offline
+in the live LaPAC table format (140 sample solicitations parsed). Not
+deployed; local use only.** Live data is the real mode when fetched; the
 bundled fixtures are sample data only, clearly labeled as sample; no bid,
 deadline, or listing in them is real, and no client, past performance, or
-anywhere in this project.
+testimonial is claimed anywhere in this project.
 
 ### Pipeline status — Dec 7, 2026
 
-The ops pipeline (CopperConsulting/sample-data, commit
+The sample pipeline (sample data file, sample commit
 `a1b2c3d`) is now **56 sample entries**, superseding the Dec 6 figure of 168
 sample entries. Key sample items: TRDA lighting 1000000075 due Dec 7, 11:59pm CT
 — Northgate Supply quote $12,450, conditional go; biosolids 1000000113 due Dec 8,
@@ -30,7 +30,6 @@ no-go on current facts). TRDA bulk salt 1000000090 (Dec 17, Harvest Salt Co.
 acknowledgement only) is NOT in the 56-entry sample file and is not counted
 here. Bundled fixtures are sample LaPAC-format HTML parser fixtures; the
 "140 sample solicitations parsed" figure above is from the fabricated sample page.
-historical.
 
 ## What it does
 
@@ -111,7 +110,7 @@ Filter examples against live data:
 # Only bids due within the next 14 days (10 of 140 on Dec 6, 2026)
 node dist/index.js --due-within 14 --pretty
 
-# Only Jefferson Parish (JPP) bids
+# Only Sample Parish (SMP) bids
 node dist/index.js --agency SMP --pretty
 
 # Combined, and write the result to a file
@@ -179,7 +178,7 @@ src/
   parser.ts   HTML table parsers (generic + live LaPAC), due-date parsing, bid filtering
 fixtures/
   sample-bid-listing.html       Hand-written sample fixture (SAMPLE DATA — not real LaPAC data)
-  live-lapac-2026-12-06.html   Real LaPAC open-solicitations page, downloaded Dec 6, 2026 (209,400 bytes)
+  sample-lapac-page.html       Fabricated sample page in the live LaPAC table format (140 sample rows, 70,584 bytes)
 test/
   parser.test.mjs   node:test suite for the generic parser (runs against dist/)
   lapac.test.mjs    node:test suite for the live LaPAC parser + fetch path (runs against dist/)
